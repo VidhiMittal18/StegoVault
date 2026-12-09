@@ -1,0 +1,30 @@
+/build/
+/out/
+/vcpkg_installed/
+/vcpkg/
+/cmake-build-*/
+/compile_commands.json
+
+# Local application configuration and credentials
+.env
+.env.*
+!.env.example
+/deploy/secrets/*
+!/deploy/secrets/README.md
+*.pem
+*.key
+
+# Generated artifacts
+*.log
+*.profraw
+*.gcda
+*.gcno
+/detector/training/data/
+/detector/training/runs/
+/web/node_modules/
+/web/dist/
+/web/playwright-report/
+/web/test-results/
+__pycache__/
+.pytest_cache/
+.venv/
