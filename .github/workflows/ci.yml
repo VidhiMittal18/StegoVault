@@ -18,8 +18,17 @@ jobs:
         compiler: [g++, clang++]
     env:
       CXX: ${{ matrix.compiler }}
+      VCPKG_ROOT: ${{ github.workspace }}/vcpkg
     steps:
       - uses: actions/checkout@v4
+      - name: Checkout pinned vcpkg
+        uses: actions/checkout@v4
+        with:
+          repository: microsoft/vcpkg
+          ref: cdf9806d2285c3a1894247ee2f53172f75f315e8
+          path: vcpkg
+      - name: Bootstrap vcpkg
+        run: ./vcpkg/bootstrap-vcpkg.sh -disableMetrics
       - name: Install Ninja
         run: sudo apt-get update && sudo apt-get install --yes ninja-build
       - name: Configure
@@ -32,8 +41,18 @@ jobs:
   sanitizers:
     name: ASan and UBSan
     runs-on: ubuntu-24.04
+    env:
+      VCPKG_ROOT: ${{ github.workspace }}/vcpkg
     steps:
       - uses: actions/checkout@v4
+      - name: Checkout pinned vcpkg
+        uses: actions/checkout@v4
+        with:
+          repository: microsoft/vcpkg
+          ref: cdf9806d2285c3a1894247ee2f53172f75f315e8
+          path: vcpkg
+      - name: Bootstrap vcpkg
+        run: ./vcpkg/bootstrap-vcpkg.sh -disableMetrics
       - name: Install Ninja
         run: sudo apt-get update && sudo apt-get install --yes ninja-build
       - name: Configure
@@ -42,3 +61,34 @@ jobs:
         run: cmake --build --preset asan
       - name: Test
         run: ctest --preset asan
+
+  fuzz:
+    name: Five-minute parser fuzz smoke tests
+    runs-on: ubuntu-24.04
+    env:
+      VCPKG_ROOT: ${{ github.workspace }}/vcpkg
+    steps:
+      - uses: actions/checkout@v4
+      - name: Checkout pinned vcpkg
+        uses: actions/checkout@v4
+        with:
+          repository: microsoft/vcpkg
+          ref: cdf9806d2285c3a1894247ee2f53172f75f315e8
+          path: vcpkg
+      - name: Bootstrap vcpkg
+        run: ./vcpkg/bootstrap-vcpkg.sh -disableMetrics
+      - name: Install Ninja
+        run: sudo apt-get update && sudo apt-get install --yes ninja-build
+      - name: Configure fuzzers
+        run: >-
+          cmake -S . -B build/fuzz -G Ninja
+          -DCMAKE_CXX_COMPILER=clang++
+          -DCMAKE_TOOLCHAIN_FILE=cmake/vcpkg-toolchain.cmake
+          -DSTEGOVAULT_BUILD_TESTING=OFF
+          -DSTEGOVAULT_BUILD_FUZZERS=ON
+      - name: Build fuzz targets
+        run: cmake --build build/fuzz --target stegovault_bmp_fuzz stegovault_payload_fuzz
+      - name: Fuzz BMP parser for five minutes
+        run: timeout 5m ./build/fuzz/stegovault_bmp_fuzz -max_total_time=300 -timeout=2
+      - name: Fuzz payload header parser for five minutes
+        run: timeout 5m ./build/fuzz/stegovault_payload_fuzz -max_total_time=300 -timeout=2
