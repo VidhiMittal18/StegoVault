@@ -18,19 +18,14 @@ jobs:
         compiler: [g++, clang++]
     env:
       CXX: ${{ matrix.compiler }}
-      VCPKG_ROOT: ${{ github.workspace }}/vcpkg
+      STEGOVAULT_USE_SYSTEM_DEPENDENCIES: "1"
     steps:
       - uses: actions/checkout@v4
-      - name: Checkout pinned vcpkg
-        uses: actions/checkout@v4
-        with:
-          repository: microsoft/vcpkg
-          ref: cdf9806d2285c3a1894247ee2f53172f75f315e8
-          path: vcpkg
-      - name: Bootstrap vcpkg
-        run: ./vcpkg/bootstrap-vcpkg.sh -disableMetrics
-      - name: Install Ninja
-        run: sudo apt-get update && sudo apt-get install --yes ninja-build
+      - name: Install build dependencies
+        run: >-
+          sudo apt-get update &&
+          sudo apt-get install --yes ninja-build pkg-config libbenchmark-dev
+          libcli11-dev libgtest-dev libpng-dev libsodium-dev zlib1g-dev
       - name: Configure
         run: cmake --preset dev
       - name: Build
@@ -42,19 +37,14 @@ jobs:
     name: ASan and UBSan
     runs-on: ubuntu-24.04
     env:
-      VCPKG_ROOT: ${{ github.workspace }}/vcpkg
+      STEGOVAULT_USE_SYSTEM_DEPENDENCIES: "1"
     steps:
       - uses: actions/checkout@v4
-      - name: Checkout pinned vcpkg
-        uses: actions/checkout@v4
-        with:
-          repository: microsoft/vcpkg
-          ref: cdf9806d2285c3a1894247ee2f53172f75f315e8
-          path: vcpkg
-      - name: Bootstrap vcpkg
-        run: ./vcpkg/bootstrap-vcpkg.sh -disableMetrics
-      - name: Install Ninja
-        run: sudo apt-get update && sudo apt-get install --yes ninja-build
+      - name: Install build dependencies
+        run: >-
+          sudo apt-get update &&
+          sudo apt-get install --yes ninja-build pkg-config libbenchmark-dev
+          libcli11-dev libgtest-dev libpng-dev libsodium-dev zlib1g-dev
       - name: Configure
         run: cmake --preset asan
       - name: Build
@@ -66,19 +56,14 @@ jobs:
     name: Five-minute parser fuzz smoke tests
     runs-on: ubuntu-24.04
     env:
-      VCPKG_ROOT: ${{ github.workspace }}/vcpkg
+      STEGOVAULT_USE_SYSTEM_DEPENDENCIES: "1"
     steps:
       - uses: actions/checkout@v4
-      - name: Checkout pinned vcpkg
-        uses: actions/checkout@v4
-        with:
-          repository: microsoft/vcpkg
-          ref: cdf9806d2285c3a1894247ee2f53172f75f315e8
-          path: vcpkg
-      - name: Bootstrap vcpkg
-        run: ./vcpkg/bootstrap-vcpkg.sh -disableMetrics
-      - name: Install Ninja
-        run: sudo apt-get update && sudo apt-get install --yes ninja-build
+      - name: Install build dependencies
+        run: >-
+          sudo apt-get update &&
+          sudo apt-get install --yes ninja-build pkg-config libbenchmark-dev
+          libcli11-dev libgtest-dev libpng-dev libsodium-dev zlib1g-dev
       - name: Configure fuzzers
         run: >-
           cmake -S . -B build/fuzz -G Ninja
