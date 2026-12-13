@@ -74,6 +74,6 @@ jobs:
       - name: Build fuzz targets
         run: cmake --build build/fuzz --target stegovault_bmp_fuzz stegovault_payload_fuzz
       - name: Fuzz BMP parser for five minutes
-        run: timeout 5m ./build/fuzz/stegovault_bmp_fuzz -max_total_time=300 -timeout=2
+        run: ./build/fuzz/stegovault_bmp_fuzz -max_total_time=300 -timeout=2
       - name: Fuzz payload header parser for five minutes
-        run: timeout 5m ./build/fuzz/stegovault_payload_fuzz -max_total_time=300 -timeout=2
+        run: ./build/fuzz/stegovault_payload_fuzz -max_total_time=300 -timeout=2
