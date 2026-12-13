@@ -16,9 +16,17 @@ placement and bit depth are declared in the header. Adaptive placement computes
 neighborhood gradients from channel values with the selected low-order payload
 bits masked, so embedding cannot change the decoder's reconstructed ordering.
 
-## Planned layers
+## API layer (Phase 2)
 
-The approved specification describes a Drogon API, PostgreSQL, Redis, a React
-client, a separately served detector, and a Caddy/Compose deployment. Those
-components are not implemented yet; they must remain layers above the
-network-independent core.
+`api/` builds a Drogon HTTP executable above the core. It hosts the local
+registration/login/session endpoints, authenticates protected routes with
+RS256 access tokens, stores users and hashed refresh-token families in
+PostgreSQL, and runs versioned SQL migrations at startup. Multipart uploads are
+bounded and staged in per-request temporary directories; image operations
+delegate to `StegoVault::core`.
+
+## Later layers
+
+Redis, Google OIDC, a React client, a separately served detector, and a
+Caddy/Compose deployment remain planned. They must stay separate layers above
+the network-independent core.

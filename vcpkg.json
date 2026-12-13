@@ -5,9 +5,16 @@
   "dependencies": [
     "benchmark",
     "cli11",
+    {
+      "name": "drogon",
+      "features": [
+        "postgres"
+      ]
+    },
     "gtest",
     "libpng",
     "libsodium",
+    "openssl",
     "zlib"
   ]
 }

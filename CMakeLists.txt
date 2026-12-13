@@ -35,6 +35,8 @@ endif()
 include(CTest)
 find_package(PNG REQUIRED)
 find_package(ZLIB REQUIRED)
+find_package(Drogon CONFIG REQUIRED)
+find_package(OpenSSL REQUIRED COMPONENTS Crypto)
 find_package(unofficial-sodium CONFIG QUIET)
 if(TARGET unofficial-sodium::sodium)
     set(STEGOVAULT_SODIUM_TARGET unofficial-sodium::sodium)
@@ -87,6 +89,35 @@ target_compile_options(stegovault PRIVATE
     -Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion
 )
 
+add_library(stegovault_auth api/src/util/auth.cpp)
+target_include_directories(stegovault_auth PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}/api/src")
+target_compile_features(stegovault_auth PUBLIC cxx_std_20)
+target_link_libraries(stegovault_auth
+    PUBLIC
+        Drogon::Drogon
+        OpenSSL::Crypto
+        ${STEGOVAULT_SODIUM_TARGET}
+)
+target_compile_options(stegovault_auth PRIVATE
+    -Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion
+)
+
+add_executable(stegovault_api api/src/main.cpp)
+target_compile_features(stegovault_api PRIVATE cxx_std_20)
+target_link_libraries(stegovault_api
+    PRIVATE
+        StegoVault::core
+        stegovault_auth
+        Drogon::Drogon
+        ${STEGOVAULT_SODIUM_TARGET}
+)
+target_compile_definitions(stegovault_api PRIVATE
+    STEGOVAULT_DEFAULT_MIGRATIONS_DIR="${CMAKE_CURRENT_SOURCE_DIR}/api/migrations"
+)
+target_compile_options(stegovault_api PRIVATE
+    -Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion
+)
+
 if(STEGOVAULT_BUILD_TESTING)
     find_package(GTest CONFIG REQUIRED)
     find_package(Python3 COMPONENTS Interpreter REQUIRED)
@@ -105,6 +136,13 @@ if(STEGOVAULT_BUILD_TESTING)
         -Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion
     )
     add_test(NAME core COMMAND stegovault_core_tests)
+    add_executable(stegovault_api_auth_tests api/tests/auth_tests.cpp)
+    target_compile_features(stegovault_api_auth_tests PRIVATE cxx_std_20)
+    target_link_libraries(stegovault_api_auth_tests PRIVATE stegovault_auth GTest::gtest)
+    target_compile_options(stegovault_api_auth_tests PRIVATE
+        -Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion
+    )
+    add_test(NAME api_auth COMMAND stegovault_api_auth_tests)
     add_test(
         NAME cli_round_trip
         COMMAND

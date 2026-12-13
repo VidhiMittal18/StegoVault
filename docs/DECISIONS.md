@@ -30,3 +30,13 @@
 - Adaptive placement masks every bit modified by the selected bits-per-channel
   mode. This is the upper seven bits for 1-bit embedding and masks additional
   low bits for 2-/4-bit embedding so the decoder rebuilds the exact cost map.
+
+## Phase 2
+
+- Drogon multipart uploads are parsed with `MultiPartParser` in each upload
+  route; files and form fields are read from that parsed request rather than
+  from `HttpRequest`, which does not expose multipart files directly.
+- The API and auth unit targets build and pass locally, but the planned
+  PostgreSQL-backed HTTP integration cannot be run in this environment because
+  PostgreSQL and Docker are unavailable. Keep this acceptance check open until
+  `api/tests/integration.py` passes against a real PostgreSQL service.
