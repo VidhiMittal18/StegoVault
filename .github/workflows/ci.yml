@@ -26,7 +26,7 @@ jobs:
           sudo apt-get update &&
           sudo apt-get install --yes ninja-build pkg-config libbenchmark-dev
           libcli11-dev libdrogon-dev libgtest-dev libjsoncpp-dev libpng-dev
-          libsodium-dev libssl-dev zlib1g-dev
+          libsodium-dev libssl-dev uuid-dev zlib1g-dev
       - name: Configure
         run: cmake --preset dev
       - name: Build
@@ -46,7 +46,7 @@ jobs:
           sudo apt-get update &&
           sudo apt-get install --yes ninja-build pkg-config libbenchmark-dev
           libcli11-dev libdrogon-dev libgtest-dev libjsoncpp-dev libpng-dev
-          libsodium-dev libssl-dev zlib1g-dev
+          libsodium-dev libssl-dev uuid-dev zlib1g-dev
       - name: Configure
         run: cmake --preset asan
       - name: Build
@@ -66,7 +66,7 @@ jobs:
           sudo apt-get update &&
           sudo apt-get install --yes ninja-build pkg-config libbenchmark-dev
           libcli11-dev libdrogon-dev libgtest-dev libjsoncpp-dev libpng-dev
-          libsodium-dev libssl-dev zlib1g-dev
+          libsodium-dev libssl-dev uuid-dev zlib1g-dev
       - name: Configure fuzzers
         run: >-
           cmake -S . -B build/fuzz -G Ninja
